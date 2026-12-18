@@ -31,7 +31,7 @@ async def cmd_start(message: Message):
     )
     builder.adjust(1)
 
-    await message.answer('Приветствую. Бот создан для запсиси своих расходов.\nСписок допустимых команд:',
+    await message.answer('Приветствую. Здесь ты можешь записывать свои расходы.\nСписок допустимых команд:',
                          reply_markup=builder.as_markup())
 
 
@@ -80,7 +80,7 @@ async def await_number_of_expenses(message: Message, state: FSMContext):
         lst_expenses.append(f'{mess.id}. {mess.summa} {mess.description}')
 
     await message.answer('\n'.join(lst_expenses))
-    await message.answer('Введите номер(а) расхода(ов), которые желаете удалить через запятую:')
+    await message.answer('Введи номер расхода, который хочешь удалить. Если расходов несколько, перечисли их номера через запятую:')
 
 
 @user_router.message(DeleteExpenses.waiting_for_expense_delete, F.text)
@@ -175,7 +175,7 @@ async def get_expense_month(callback: CallbackQuery):
         ).all()
 
 
-    await callback.message.edit_text(f'Ваши расходы за месяц:\n{sum(res)}',
+    await callback.message.edit_text(f'Итого за текущий месяц:\n{sum(res)}',
                                      reply_markup=builder.as_markup())
 
 
