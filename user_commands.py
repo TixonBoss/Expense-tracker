@@ -123,7 +123,7 @@ async def delete_expenses(message: Message, state: FSMContext):
 
 
 @user_router.callback_query(F.data=='expense_today')
-async def get_expenses(callback: CallbackQuery):
+async def get_expenses_today(callback: CallbackQuery):
     builder = InlineKeyboardBuilder()
     builder.add(
         InlineKeyboardButton(text='Удалить расходы', callback_data='expense_delete'),
@@ -134,9 +134,14 @@ async def get_expenses(callback: CallbackQuery):
     await callback.answer()
 
     now = datetime.date.today()
+    year = datetime.date.today().year
 
     async with get_db() as db:
-        expenses = (await db.scalars(select(Expense).where(Expense.date==now, Expense.user_id == callback.from_user.id))).all()
+        expenses = (await db.scalars(select(Expense).where(
+            extract('year', Expense.date) == year,
+            Expense.date==now,
+            Expense.user_id == callback.from_user.id))
+        ).all()
 
     lst_expenses = []
     for mess in expenses:
@@ -160,9 +165,14 @@ async def get_expense_month(callback: CallbackQuery):
     builder.adjust(1)
 
     month = datetime.date.today().month
+    year = datetime.date.today().year
 
     async with get_db() as db:
-        res = (await db.scalars(select(Expense.summa).where(extract('month', Expense.date)==month, Expense.user_id == callback.from_user.id))).all()
+        res = (await db.scalars(select(Expense.summa).where(
+            extract('year', Expense.date) == year,
+            extract('month', Expense.date)==month,
+            Expense.user_id == callback.from_user.id))
+        ).all()
 
 
     await callback.message.edit_text(f'Ваши расходы за месяц:\n{sum(res)}',
